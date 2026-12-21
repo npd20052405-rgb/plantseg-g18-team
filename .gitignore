@@ -18,3 +18,6 @@
 *.key
 __pycache__/
 .ipynb_checkpoints/
+/third_party/
+*.part
+*.sha256

@@ -1,0 +1,10 @@
+{
+  "repo": "wanglab/medsam-vit-base",
+  "weight_sha256": "0ef67838fba16f16c0e308eaf7a3ae6fbf4fe8e13d7a120ca932671ed9c47db0",
+  "revision": "de8488bca37bb1d4fb190f612c516126d739ce3b",
+  "files": {
+    "config.json": "930245d4ff7203cc9c10a69dba5a87c251a0be79a8b1448eea7412d4a0ef1432",
+    "pytorch_model.bin": "0ef67838fba16f16c0e308eaf7a3ae6fbf4fe8e13d7a120ca932671ed9c47db0",
+    "preprocessor_config.json": "225545a743c654e3c495ec6f545a0eaba57c8ba3fbbd8483b3cb1c0fc58db517"
+  }
+}

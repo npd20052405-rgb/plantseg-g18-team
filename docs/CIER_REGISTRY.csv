@@ -1,0 +1,91 @@
+protocol,code,method,primary
+P,R00,Equal Soft Voting E1,False
+P,R01,L0 global,False
+P,R02,L1 global,False
+P,R03,L1 tiled,False
+P,R04,L2 global,False
+P,R05,L2 tiled,False
+P,R06,L2 global/tiled probability mean,False
+P,R07,A+B+L0 global mean,False
+P,R08,A+B+L1 tiled mean,False
+P,R09,A+B+L2 tiled mean,False
+P,R10,Equal E1/L2 tiled mean,False
+P,R11,Equal E1/L2 global-tiled mean,False
+P,R12,Hard-gated L2 tiled substitution,False
+P,R13,H0 disagreement,False
+P,R14,H0 union,False
+P,R15,H1 disagreement,False
+P,R16,H1 consensus conflict,False
+P,R17,H1 union,False
+P,R18,H2 union,False
+P,R19,H3 union,False
+P,R20,CIER state-conditional H4 union,True
+P,R21,H4 disagreement,False
+P,R22,H4 consensus conflict,False
+P,R23,H4 uncapped,False
+P,R24,H4 fixed threshold,False
+P,R25,H4 uncalibrated,False
+P,R26,H5 L1 union,False
+P,R27,H6 global-only union,False
+P,R28,H7 direct segmentation,False
+P,R29,H7 selective union,False
+F-fixed,R00,Equal Soft Voting E1,False
+F-fixed,R01,L0 global,False
+F-fixed,R02,L1 global,False
+F-fixed,R03,L1 tiled,False
+F-fixed,R04,L2 global,False
+F-fixed,R05,L2 tiled,False
+F-fixed,R06,L2 global/tiled probability mean,False
+F-fixed,R07,A+B+L0 global mean,False
+F-fixed,R08,A+B+L1 tiled mean,False
+F-fixed,R09,A+B+L2 tiled mean,False
+F-fixed,R10,Equal E1/L2 tiled mean,False
+F-fixed,R11,Equal E1/L2 global-tiled mean,False
+F-fixed,R12,Hard-gated L2 tiled substitution,False
+F-fixed,R13,H0 disagreement,False
+F-fixed,R14,H0 union,False
+F-fixed,R15,H1 disagreement,False
+F-fixed,R16,H1 consensus conflict,False
+F-fixed,R17,H1 union,False
+F-fixed,R18,H2 union,False
+F-fixed,R19,H3 union,False
+F-fixed,R20,CIER state-conditional H4 union,True
+F-fixed,R21,H4 disagreement,False
+F-fixed,R22,H4 consensus conflict,False
+F-fixed,R23,H4 uncapped,False
+F-fixed,R24,H4 fixed threshold,False
+F-fixed,R25,H4 uncalibrated,False
+F-fixed,R26,H5 L1 union,False
+F-fixed,R27,H6 global-only union,False
+F-fixed,R28,H7 direct segmentation,False
+F-fixed,R29,H7 selective union,False
+F-full,R00,Equal Soft Voting E1,False
+F-full,R01,L0 global,False
+F-full,R02,L1 global,False
+F-full,R03,L1 tiled,False
+F-full,R04,L2 global,False
+F-full,R05,L2 tiled,False
+F-full,R06,L2 global/tiled probability mean,False
+F-full,R07,A+B+L0 global mean,False
+F-full,R08,A+B+L1 tiled mean,False
+F-full,R09,A+B+L2 tiled mean,False
+F-full,R10,Equal E1/L2 tiled mean,False
+F-full,R11,Equal E1/L2 global-tiled mean,False
+F-full,R12,Hard-gated L2 tiled substitution,False
+F-full,R13,H0 disagreement,False
+F-full,R14,H0 union,False
+F-full,R15,H1 disagreement,False
+F-full,R16,H1 consensus conflict,False
+F-full,R17,H1 union,False
+F-full,R18,H2 union,False
+F-full,R19,H3 union,False
+F-full,R20,CIER state-conditional H4 union,True
+F-full,R21,H4 disagreement,False
+F-full,R22,H4 consensus conflict,False
+F-full,R23,H4 uncapped,False
+F-full,R24,H4 fixed threshold,False
+F-full,R25,H4 uncalibrated,False
+F-full,R26,H5 L1 union,False
+F-full,R27,H6 global-only union,False
+F-full,R28,H7 direct segmentation,False
+F-full,R29,H7 selective union,False
