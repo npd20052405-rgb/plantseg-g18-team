@@ -1,0 +1,81 @@
+{
+  "common": {
+    "seed": 42,
+    "size": 512,
+    "batch": 2,
+    "accumulation": 4,
+    "monitor_size": 512,
+    "epochs": 60,
+    "patience": 10,
+    "min_delta": 0.0001,
+    "threshold": 0.5,
+    "lr": 6e-05,
+    "min_lr": 1e-06,
+    "warmup": 3,
+    "weight_decay": 0.01,
+    "clip_grad_norm": 1.0,
+    "amp": "float16",
+    "loss": "BCEWithLogits + soft Dice (1:1)",
+    "test_policy": "TEST_LOCKED",
+    "checkpoint_selection": "max Validation Dice among loss_gap < 0.1 and f1_gap < 0.1; ties earlier",
+    "early_stopping": "V2 unchanged: Val Dice min_delta=0.0001, patience=10; Val loss logged"
+  },
+  "models": {
+    "B01": {
+      "name": "SegFormer-B0 / MiT-B0",
+      "family": "segformer",
+      "depths": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "source": "nvidia/segformer-b0-finetuned-ade-512-512@489d5cd81a0b59fab9b7ea758d3548ebe99677da",
+      "weights": "weights/segformer-b0-ade/model.safetensors",
+      "weights_sha256": "6ae39addd01de6b1b8bde2cf677d43a5cd733424b8d186de3f95d1c51fee23f9"
+    },
+    "B02": {
+      "name": "U-Net / ResNet-50",
+      "family": "unet",
+      "source": "SMP 0.5.0 + torchvision ResNet50 IMAGENET1K_V1 (0676ba61)",
+      "weights": "weights/g4v2/resnet50-0676ba61.pth",
+      "weights_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a"
+    },
+    "B03": {
+      "name": "DeepLabV3+ / ResNet-50, OS16",
+      "family": "deeplabv3plus",
+      "source": "SMP 0.5.0 + torchvision ResNet50 IMAGENET1K_V1 (0676ba61)",
+      "weights": "weights/g4v2/resnet50-0676ba61.pth",
+      "weights_sha256": "0676ba61b6795bbe1773cffd859882e5e297624d384b6993f7c9e683e722fb8a"
+    },
+    "B04": {
+      "name": "SegFormer-B2 / MiT-B2",
+      "family": "segformer",
+      "depths": [
+        3,
+        4,
+        6,
+        3
+      ],
+      "source": "nvidia/segformer-b2-finetuned-ade-512-512@de01bae",
+      "weights": "weights/g4v2/segformer-b2/pytorch_model.bin",
+      "weights_sha256": "187ca07bea003a5717c63d04ea90b07f33cd033c0ebf44b4b89fce5070d6c8f3"
+    },
+    "B05": {
+      "name": "SegNeXt",
+      "blocked": "MMSeg/MMCV and an MSCAN checkpoint are absent; native Windows CUDA integration not qualified."
+    },
+    "B06": {
+      "name": "Mask2Former",
+      "blocked": "No pinned Mask2Former checkpoint or qualified query/matching loss and binary adapter."
+    },
+    "B07": {
+      "name": "SAM2-UNet",
+      "blocked": "No SAM2 dependency, pinned Hiera checkpoint or verified SAM2-UNet implementation."
+    },
+    "B08": {
+      "name": "DINOv3 + segmentation decoder",
+      "blocked": "No compatible pinned DINOv3 checkpoint or verified backbone/decoder combination. Local DINOv2 is a different model."
+    }
+  }
+}
