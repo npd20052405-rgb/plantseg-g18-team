@@ -63,9 +63,14 @@ function Test-Nvidia {
     if ($disk.PSDrive.Free -lt 12GB) { throw 'Cần ít nhất 12 GiB còn trống để chuẩn bị lượt huấn luyện.' }
 }
 function Start-Local([string]$memberRole) {
+    if (-not (Test-Path -LiteralPath (Join-Path $root '.git'))) { throw 'Can Git clone (khong dung ZIP) de luu commit trong receipt. Xem docs/01_QUICK_START.md.' }
     Test-Nvidia
     Initialize-Team
     & (Join-Path $PSScriptRoot 'fetch_g18_team_assets.ps1')
+    if ($memberRole -eq 'P') {
+        Start-Independent 'local-P' @('-X','utf8','-B','-u','-m','src.plantseg.team_toan_queue')
+        return
+    }
     if (Test-Path -LiteralPath "runs/g18_team/$memberRole/COMPLETED.json") {
         & $python -X utf8 -B -m src.plantseg.team_platform pack --role $memberRole
         Check-Exit
@@ -96,7 +101,7 @@ switch ($Action) {
     'Menu' {
         do {
             Write-Host "`nPLANTSEG TEAM EXPERIMENT PLATFORM"
-            Write-Host '1. Nguyễn Viết Trường Toàn'
+            Write-Host '1. Nguyễn Viết Trường Toàn (3 U-Net + 3 đối chứng quốc tế)'
             Write-Host '2. Võ Bạch Kim Thịnh'
             Write-Host '3. Kiểm tra môi trường (CPU)'
             Write-Host '4. Xem tiến độ'
