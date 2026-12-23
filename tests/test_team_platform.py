@@ -205,6 +205,12 @@ class PlatformTests(unittest.TestCase):
             self.assertEqual(len(zips), 1)
             self.assertTrue(zips[0].with_suffix(".zip.sha256").is_file())
 
+    def test_curl_bin_cross_platform(self):
+        with patch.object(team_published.os, "name", "posix"):
+            self.assertEqual(team_published.curl_bin(), "curl")
+        with patch.object(team_published.os, "name", "nt"):
+            self.assertEqual(team_published.curl_bin(), "curl.exe")
+
 
 if __name__ == "__main__":
     unittest.main()

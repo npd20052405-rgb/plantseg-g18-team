@@ -1,5 +1,6 @@
 """Member-only runner for the three pending published models."""
 import argparse
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -86,6 +87,10 @@ def resolve_focal_origin(root=ROOT):
     )
 
 
+def curl_bin():
+    return "curl.exe" if os.name == "nt" else "curl"
+
+
 def fetch(code):
     cfg = published.config(code)
     path = published.VENDOR / cfg["vendor"]
@@ -103,7 +108,7 @@ def fetch(code):
             if not target.exists():
                 part = target.with_suffix(target.suffix + ".part")
                 if not part.exists() or G4.digest(part) != expected:
-                    subprocess.run(["curl.exe", "--fail", "--location", "--retry", "3", "--continue-at", "-",
+                    subprocess.run([curl_bin(), "--fail", "--location", "--retry", "3", "--continue-at", "-",
                                     "--output", str(part), store + name], check=True)
                 require(G4.digest(part) == expected, f"MedSAM hash differs: {name}")
                 part.rename(target)
