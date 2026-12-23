@@ -68,7 +68,7 @@ function Start-Local([string]$memberRole) {
     Initialize-Team
     & (Join-Path $PSScriptRoot 'fetch_g18_team_assets.ps1')
     if ($memberRole -eq 'P') {
-        Start-Independent 'local-P' @('-X','utf8','-B','-u','-m','src.plantseg.team_toan_queue')
+        Start-Independent 'published-P' @('-X','utf8','-B','-u','-m','src.plantseg.team_toan_queue')
         return
     }
     if (Test-Path -LiteralPath "runs/g18_team/$memberRole/COMPLETED.json") {
@@ -101,7 +101,7 @@ switch ($Action) {
     'Menu' {
         do {
             Write-Host "`nPLANTSEG TEAM EXPERIMENT PLATFORM"
-            Write-Host '1. Nguyễn Viết Trường Toàn (3 U-Net + 3 đối chứng quốc tế)'
+            Write-Host '1. Nguyễn Viết Trường Toàn — 3 đối chứng quốc tế (S06, S04, S03)'
             Write-Host '2. Võ Bạch Kim Thịnh'
             Write-Host '3. Kiểm tra môi trường (CPU)'
             Write-Host '4. Xem tiến độ'

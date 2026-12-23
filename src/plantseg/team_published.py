@@ -1,9 +1,12 @@
 """Member-only runner for the three pending published models."""
 import argparse
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tempfile
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from . import g17_missing as deferred, g17_supplement as published, g17_training as fit
 from . import g18_team as team
@@ -18,6 +21,69 @@ VENDORS = {
     "S03": "https://github.com/XuTeng-Stone/UGA-UNet.git",
 }
 MEDSAM = G4.saved_json(ROOT / "team/medsam.json")
+FOCAL_RESUME_ZIP_SHA = "d7154249fa4d51634ff1a7a0d05f5e513180ba313288a5ffcc36c6939a4cf1d4"
+FOCAL_RESUME_FILES = {
+    "last.pt",
+    "best_val_dice.pt",
+    "best_gap_constrained.pt",
+    "config.json",
+    "training.csv",
+    "resume_manifest.json",
+}
+
+
+def resolve_focal_origin(root=ROOT):
+    incoming = root / "incoming"
+    direct = incoming / "FocalTransNet_RESUME"
+    if (direct / "resume_manifest.json").is_file():
+        return direct
+    nested = direct / "FocalTransNet_RESUME"
+    if (nested / "resume_manifest.json").is_file():
+        return nested
+    archive = incoming / "FocalTransNet_RESUME.zip"
+    if archive.is_file():
+        sidecar = archive.with_suffix(".zip.sha256")
+        if sidecar.is_file():
+            require(
+                sidecar.read_text(encoding="ascii").split() == [FOCAL_RESUME_ZIP_SHA, archive.name],
+                "FocalTransNet_RESUME.zip.sha256 mismatch",
+            )
+        require(G4.digest(archive) == FOCAL_RESUME_ZIP_SHA, "FocalTransNet_RESUME.zip SHA-256 mismatch")
+        with ZipFile(archive) as zf:
+            names = zf.namelist()
+            require(names and len(names) == len(set(names)), "Empty or duplicate entries in FocalTransNet_RESUME.zip")
+            expected_prefix = "FocalTransNet_RESUME/"
+            for entry in names:
+                require(
+                    entry.startswith(expected_prefix)
+                    and entry[len(expected_prefix):] in FOCAL_RESUME_FILES,
+                    f"Unsafe or unexpected entry in FocalTransNet_RESUME.zip: {entry}",
+                )
+            require(expected_prefix + "resume_manifest.json" in names, "Missing resume_manifest.json in zip")
+            with tempfile.TemporaryDirectory(dir=incoming) as temp:
+                stage = Path(temp) / "FocalTransNet_RESUME"
+                stage.mkdir()
+                for entry in names:
+                    rel = entry[len(expected_prefix):]
+                    with zf.open(entry) as src, (stage / rel).open("xb") as dst:
+                        shutil.copyfileobj(src, dst)
+                if not (direct / "resume_manifest.json").is_file():
+                    if not direct.exists():
+                        stage.rename(direct)
+                    elif not any(direct.iterdir()):
+                        direct.rmdir()
+                        stage.rename(direct)
+                    else:
+                        for entry in names:
+                            rel = entry[len(expected_prefix):]
+                            target = direct / rel
+                            if not target.exists():
+                                (stage / rel).replace(target)
+        return direct
+    raise ValueError(
+        "Missing verified FocalTransNet_RESUME handoff "
+        "(place FocalTransNet_RESUME.zip or extracted folder under incoming/)"
+    )
 
 
 def fetch(code):
@@ -101,8 +167,15 @@ def run(code, role):
                     existing = G4.saved_json(smoke_file, {})
                     if existing.get(code, {}).get("state") == "BLOCKED":
                         import time
-                        immutable_json(report / f"blocked_smoke_{time.time_ns()}.json", existing)
+                        stamp = time.time_ns()
+                        immutable_json(report / f"blocked_smoke_{stamp}.json", existing)
                         G4.save_json(smoke_file, {k: v for k, v in existing.items() if k != code})
+                        queue_file = report / "queue.json"
+                        if queue_file.is_file():
+                            q = G4.saved_json(queue_file, {})
+                            if code not in q.get("selected", []):
+                                immutable_json(report / f"blocked_queue_{stamp}.json", q)
+                                queue_file.unlink()
                     source_vendor = published.VENDOR / "UGA-UNet"
                     sys.path.insert(0, str(source_vendor))
                     try:
@@ -131,12 +204,12 @@ def run(code, role):
 
 def focal(job, dev, monitor):
     cfg = published.config("S06")
-    origin = ROOT / "incoming" / "FocalTransNet_RESUME"
-    require((origin / "resume_manifest.json").is_file(), "Missing verified FocalTransNet_RESUME handoff")
+    origin = resolve_focal_origin(ROOT)
     previous = focal_resume(origin, job / "S06", cfg)
     check = published.smoke(cfg, dev, team.RAW)
     require(check["state"] == "PASS" and check["parameters"] == previous["initialization"]["parameters"],
             "Receiver smoke or parameter count differs")
+    fit.clear_cuda()
     saved_engine = G4.run_training
 
     def migrate_identity(config, rows, archive, path):

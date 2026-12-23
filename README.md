@@ -34,7 +34,7 @@ Repo chứa mã, cấu hình, split phát triển và kiểm chứng hash. Bench
 
 | Thành viên | Nhóm chạy | Dữ liệu tối ưu và chọn checkpoint |
 |---|---|---|
-| Nguyễn Viết Trường Toàn | P-L0, P-L1, P-L2 | 3.110 Expert-Train. Chọn trên 444 Expert-Inner-Val và tính gap với 512 Monitor. |
+| Nguyễn Viết Trường Toàn | Đã xong `P-L0, P-L1, P-L2`; hiện chạy 3 đối chứng quốc tế `S06, S04, S03` (mục **1** trong `RUN_TEAM.cmd`) | `S06` resume từ epoch 14; `S04` Hyperbolic U-Net; `S03` UGA-UNet (chỉ Train/Validation, Test khóa). |
 | Võ Bạch Kim Thịnh | F-L0, F-L1, F-L2 | 4.442 Train. Chọn trên 749 Original Validation và tính gap với cùng 512 Monitor. |
 | Nguyễn Phạm Duy | Lịch sử nghiên cứu, bàn giao checkpoint và cache, điều phối | Các đối chứng dang dở được chuyển cho hai thành viên sau khi đối chiếu VRAM, đĩa và CUDA. |
 

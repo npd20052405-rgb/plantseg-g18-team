@@ -45,6 +45,13 @@ def pack_existing(role):
         if (folder / "handoff.json").exists():
             target = packages.pack(folder, OUT / "upload" / role)
             print("READY_TO_UPLOAD", target, target.with_suffix(".zip.sha256"), flush=True)
+    for code in sorted(packages.PUBLISHED):
+        folder = OUT / "comparators" / code / code
+        if (folder / "handoff.json").is_file():
+            meta = G4.saved_json(folder / "hardware_and_environment.json", {})
+            if meta.get("assigned_role") == role:
+                target = packages.pack(folder, OUT / "upload" / role)
+                print("READY_TO_UPLOAD", target, target.with_suffix(".zip.sha256"), flush=True)
 
 
 def local_worker(role):

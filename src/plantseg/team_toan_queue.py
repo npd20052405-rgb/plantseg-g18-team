@@ -1,4 +1,5 @@
-"""Sequential Toan queue: reuse locked workers, never train on Test."""
+"""Sequential Toan queue: run only the three pending published comparators (S06, S04, S03)."""
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -8,8 +9,7 @@ from datetime import datetime, timezone
 from contextlib import contextmanager
 
 ROOT = Path(__file__).resolve().parents[2]
-TASKS = ("P-local", "S06", "S04", "S03")
-LOCAL_MODELS = ("P-L0", "P-L1", "P-L2")
+TASKS = ("S06", "S04", "S03")
 
 
 @contextmanager
@@ -65,27 +65,26 @@ def run_queue(root=ROOT, execute=subprocess.run):
             save()
             print(f"=== Toan: {code} ===", flush=True)
             try:
-                if code == "P-local":
-                    local = root / "runs/g18_team/P"
-                    if (local / "COMPLETED.json").is_file():
-                        invoke("-m", "src.plantseg.team_platform", "pack", "--role", "P")
-                    else:
-                        invoke("-m", "src.plantseg.team_platform", "worker", "--role", "P")
-                    if not all(envelope(model) for model in LOCAL_MODELS):
-                        raise RuntimeError("Missing one or more P-local result packages")
-                else:
-                    receipt = root / f"runs/team_platform/comparators/{code}/{code}/handoff.json"
-                    if code == "S06" and not receipt.is_file() and not (
-                        root / "incoming/FocalTransNet_RESUME/resume_manifest.json"
-                    ).is_file():
-                        raise RuntimeError("Missing FocalTransNet_RESUME from Duy (epoch 13; do not restart)")
-                    if code == "S04" and not receipt.is_file():
+                receipt = root / f"runs/team_platform/comparators/{code}/{code}/handoff.json"
+                if code == "S06" and not receipt.is_file():
+                    from .team_published import resolve_focal_origin
+                    try:
+                        resolve_focal_origin(root)
+                    except ValueError as exc:
+                        raise RuntimeError(
+                            "Missing FocalTransNet_RESUME from Duy "
+                            "(epoch 13; place FocalTransNet_RESUME.zip or extracted folder in incoming/; "
+                            f"do not restart): {exc}"
+                        ) from exc
+                if code == "S04" and not receipt.is_file():
+                    if (importlib.util.find_spec("hypll") is None
+                            or importlib.util.find_spec("kornia") is None):
                         invoke("-m", "pip", "install", "-r", "team-hyperbolic-requirements.txt")
-                    invoke("-m", "src.plantseg.team_published", code, "--role", "P")
-                    if not envelope(code):
-                        raise RuntimeError(f"Missing {code} result package")
+                invoke("-m", "src.plantseg.team_published", code, "--role", "P")
+                if not envelope(code):
+                    raise RuntimeError(f"Missing {code} result package")
                 item["state"] = "COMPLETED"
-            except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+            except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
                 # Independent jobs can proceed; the locked worker decides whether resume is safe.
                 item.update(state="BLOCKED", reason=str(exc))
                 print(f"BLOCKED {code}: {exc}", flush=True)
