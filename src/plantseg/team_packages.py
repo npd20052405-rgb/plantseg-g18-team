@@ -11,7 +11,11 @@ from .g17_protocol import G4
 from .g7_crps import require
 
 PAIR = re.compile(r"[PF]-L[012]")
-PUBLISHED = {"S03", "S04", "S06"}
+PUBLISHED = {
+    "S03", "S04", "S06",
+    "F01_EoMT", "F02_SAM2_UNeXT", "F03_FocalTransNet",
+    "F04_MK_UNet", "F05_UGA_UNet", "F06_Hyperbolic_UNet",
+}
 SAFE_NAME = re.compile(r"[a-zA-Z0-9_.-]+")
 ALLOWED = {"config.json", "history.csv", "checkpoint_comparison.json", "unrestricted_validation.csv",
            "eligible_validation.csv", "best_gap_constrained.pt", "best_val_dice.pt"}

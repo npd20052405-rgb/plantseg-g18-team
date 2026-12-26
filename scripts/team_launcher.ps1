@@ -1,6 +1,6 @@
-﻿param([ValidateSet('Menu','DryRun','Start','Published','Assemble','Collect','Status','Pack')][string]$Action='Menu',
+﻿param([ValidateSet('Menu','DryRun','Start','Published','FairSOTA','Assemble','Collect','Status','Pack')][string]$Action='Menu',
       [ValidateSet('P','F')][string]$Role='P',
-      [ValidateSet('S06','S04','S03')][string]$Model='S06',
+      [ValidateSet('S06','S04','S03','F01_EoMT','F02_SAM2_UNeXT','F03_FocalTransNet','F04_MK_UNet','F05_UGA_UNet','F06_Hyperbolic_UNet')][string]$Model='F01_EoMT',
       [string]$CheckPython)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -68,15 +68,10 @@ function Start-Local([string]$memberRole) {
     Initialize-Team
     & (Join-Path $PSScriptRoot 'fetch_g18_team_assets.ps1')
     if ($memberRole -eq 'P') {
-        Start-Independent 'published-P' @('-X','utf8','-B','-u','-m','src.plantseg.team_toan_queue')
+        Start-Independent 'fair-sota-P' @('-X','utf8','-B','-u','-m','src.plantseg.team_toan_queue')
         return
     }
-    if (Test-Path -LiteralPath "runs/g18_team/$memberRole/COMPLETED.json") {
-        & $python -X utf8 -B -m src.plantseg.team_platform pack --role $memberRole
-        Check-Exit
-        return
-    }
-    Start-Independent "local-$memberRole" @('-X','utf8','-B','-u','-m','src.plantseg.team_platform','worker','--role',$memberRole)
+    Start-Independent 'fair-sota-F' @('-X','utf8','-B','-u','-m','src.plantseg.team_thinh_queue')
 }
 
 switch ($Action) {
@@ -88,6 +83,13 @@ switch ($Action) {
         if ($Model -eq 'S04') { & $python -m pip install -r team-hyperbolic-requirements.txt; Check-Exit }
         & (Join-Path $PSScriptRoot 'fetch_g18_team_assets.ps1')
         Start-Independent $Model @('-X','utf8','-B','-u','-m','src.plantseg.team_published',$Model,'--role',$Role)
+    }
+    'FairSOTA' {
+        Test-Nvidia
+        Initialize-Team
+        if ($Model -eq 'F06_Hyperbolic_UNet') { & $python -m pip install -r team-hyperbolic-requirements.txt; Check-Exit }
+        & (Join-Path $PSScriptRoot 'fetch_g18_team_assets.ps1')
+        Start-Independent $Model @('-X','utf8','-B','-u','-m','src.plantseg.team_fair_sota',$Model,'--role',$Role)
     }
     'Assemble' {
         Test-Nvidia
@@ -101,8 +103,8 @@ switch ($Action) {
     'Menu' {
         do {
             Write-Host "`nPLANTSEG TEAM EXPERIMENT PLATFORM"
-            Write-Host '1. Nguyễn Viết Trường Toàn — 3 đối chứng quốc tế (S06, S04, S03)'
-            Write-Host '2. Võ Bạch Kim Thịnh'
+            Write-Host '1. Nguyễn Viết Trường Toàn — 3 SOTA 2025 (F01_EoMT, F02_SAM2_UNeXT, F03_FocalTransNet)'
+            Write-Host '2. Võ Bạch Kim Thịnh — 3 SOTA 2025-2026 (F04_MK_UNet, F05_UGA_UNet, F06_Hyperbolic_UNet)'
             Write-Host '3. Kiểm tra môi trường (CPU)'
             Write-Host '4. Xem tiến độ'
             Write-Host '5. Tiếp tục huấn luyện'

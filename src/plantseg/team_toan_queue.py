@@ -1,5 +1,4 @@
-"""Sequential Toan queue: run only the three pending published comparators (S06, S04, S03)."""
-import importlib.util
+"""Sequential Toan queue (Role P - heavy): F01_EoMT, F02_SAM2_UNeXT, F03_FocalTransNet."""
 import json
 import os
 from pathlib import Path
@@ -9,7 +8,7 @@ from datetime import datetime, timezone
 from contextlib import contextmanager
 
 ROOT = Path(__file__).resolve().parents[2]
-TASKS = ("S06", "S04", "S03")
+TASKS = ("F01_EoMT", "F02_SAM2_UNeXT", "F03_FocalTransNet")
 
 
 @contextmanager
@@ -40,8 +39,14 @@ def queue_lock(path):
 def run_queue(root=ROOT, execute=subprocess.run):
     folder = root / "runs/g18_team/P/toan_queue"
     folder.mkdir(parents=True, exist_ok=True)
-    status = {"pid": os.getpid(), "state": "RUNNING", "test_locked": True,
-              "tasks": {code: {"state": "WAITING"} for code in TASKS}}
+    status = {
+        "pid": os.getpid(),
+        "role": "P",
+        "suite": "fair-sota-2025-2026",
+        "state": "RUNNING",
+        "test_locked": True,
+        "tasks": {code: {"state": "WAITING"} for code in TASKS},
+    }
 
     def save():
         status["updated_utc"] = datetime.now(timezone.utc).isoformat()
@@ -54,8 +59,10 @@ def run_queue(root=ROOT, execute=subprocess.run):
 
     def envelope(code):
         upload = root / "runs/team_platform/upload/P"
-        return any(z.with_suffix(".zip.sha256").is_file()
-                   for z in upload.glob(f"{code}_*_RESULT.zip"))
+        return any(
+            z.with_suffix(".zip.sha256").is_file()
+            for z in upload.glob(f"{code}_*_RESULT.zip")
+        )
 
     with queue_lock(folder / "queue.lock"):
         save()
@@ -63,34 +70,22 @@ def run_queue(root=ROOT, execute=subprocess.run):
             item = status["tasks"][code]
             item["state"] = "RUNNING"
             save()
-            print(f"=== Toan: {code} ===", flush=True)
+            print(f"=== Toan (P): {code} ===", flush=True)
             try:
-                receipt = root / f"runs/team_platform/comparators/{code}/{code}/handoff.json"
-                if code == "S06" and not receipt.is_file():
-                    from .team_published import resolve_focal_origin
-                    try:
-                        resolve_focal_origin(root)
-                    except ValueError as exc:
-                        raise RuntimeError(
-                            "Missing FocalTransNet_RESUME from Duy "
-                            "(epoch 13; place FocalTransNet_RESUME.zip or extracted folder in incoming/; "
-                            f"do not restart): {exc}"
-                        ) from exc
-                if code == "S04" and not receipt.is_file():
-                    if (importlib.util.find_spec("hypll") is None
-                            or importlib.util.find_spec("kornia") is None):
-                        invoke("-m", "pip", "install", "-r", "team-hyperbolic-requirements.txt")
-                invoke("-m", "src.plantseg.team_published", code, "--role", "P")
+                invoke("-m", "src.plantseg.team_fair_sota", code, "--role", "P")
                 if not envelope(code):
                     raise RuntimeError(f"Missing {code} result package")
                 item["state"] = "COMPLETED"
             except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-                # Independent jobs can proceed; the locked worker decides whether resume is safe.
+                # Independent jobs proceed so one issue does not block the rest.
                 item.update(state="BLOCKED", reason=str(exc))
                 print(f"BLOCKED {code}: {exc}", flush=True)
             save()
-        status["state"] = ("COMPLETED" if all(t["state"] == "COMPLETED"
-                           for t in status["tasks"].values()) else "BLOCKED")
+        status["state"] = (
+            "COMPLETED"
+            if all(t["state"] == "COMPLETED" for t in status["tasks"].values())
+            else "BLOCKED"
+        )
         save()
         return 0 if status["state"] == "COMPLETED" else 1
 

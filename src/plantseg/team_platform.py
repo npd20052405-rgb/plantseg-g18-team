@@ -118,13 +118,16 @@ def main():
 
 
 def verify_published(folder, code, dev):
-    from . import g17_supplement as baseline, g17_missing as specialized
+    from . import g17_supplement as baseline, g17_missing as specialized, team_fair_sota as fair_sota
     receipt = G4.saved_json(folder / "handoff.json")
     require(receipt["model"] == code and receipt["test_locked"] and receipt["study"] == team.LOCK, "Wrong published receipt")
-    cfg = baseline.config(code)
-    if code == "S03":
-        cfg.update(anchor=specialized.ANCHOR, alpha_max=.1, anchor_warmup_fraction=.1, w_ce=1., w_dice=1.,
-                   prompts=specialized.uga.PROMPTS, uncertainty_interpolation="bilinear")
+    if code in fair_sota.FAIR_CONFIGS:
+        cfg = fair_sota.config_for(code)
+    else:
+        cfg = baseline.config(code)
+        if code == "S03":
+            cfg.update(anchor=specialized.ANCHOR, alpha_max=.1, anchor_warmup_fraction=.1, w_ce=1., w_dice=1.,
+                       prompts=specialized.uga.PROMPTS, uncertainty_interpolation="bilinear")
     report = G4.saved_json(folder / "checkpoint_comparison.json")
     ident = report["identity"]
     require(ident["config"] == cfg and ident["benchmark"] == G4.EXPECTED_SHA and

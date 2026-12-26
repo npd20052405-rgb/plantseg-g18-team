@@ -1,15 +1,18 @@
-# Chạy đối chứng còn lại trên máy nhận
+# Phân công chạy Fair-SOTA 2025–2026 (6 đối chứng bảng chính)
 
-Duy kiểm tra hai báo cáo thiết bị trước khi giao: ưu tiên FocalTransNet trên máy có nhiều VRAM và đã xác minh reload từ gói RESUME. Hyperbolic U-Net cần HyPLL và FP32. UGA-UNet cần đủ đĩa cho MedSAM và uncertainty cache Train, đồng thời cần GPU phù hợp cho cả hai bước. Sau khi được phân công, có thể chạy từng đối chứng độc lập.
+Để bảng so sánh chính trong bài báo **thuần 2024–2026 và công bằng tuyệt đối** (mọi mô hình đều hội tụ đúng `lr`/batch/loss của tác giả nhưng dùng chung dữ liệu `4,442 / 512 / 749`, `g4_metrics` độ phân giải gốc, Test `1,533` ảnh khóa 100%, và luật `Loss Gap < 0.10` & `Dice Gap < 0.10`), nhóm giữ lại `EMCAD-B2` (CVPR 2024) và `SAM2-UNet` (Visual Intelligence 2026) đã xong, và chạy **6 đối chứng** sau:
 
-Toàn có thể chạy tuần tự cả ba đối chứng quốc tế bằng `RUN_TEAM.cmd` chọn **1** (chỉ chạy `S06 → S04 → S03`, không chạy lại `P-L0/P-L1/P-L2`), hoặc chạy riêng từng mô hình theo bảng dưới đây.
+| Mã | Mô hình | Năm / Venue | Phụ trách | Cấu hình Fair-LR |
+|---|---|---|---|---|
+| `F01_EoMT` | EoMT (DINOv2-Large) | CVPR 2025 Highlight | **Toàn (`P`)** | `AdamW lr=1e-4` (LLRD 0.8), `batch 1×8`, FP16 + grad ckpt |
+| `F02_SAM2_UNeXT` | SAM2-UNeXT (SAM2 + DINOv2-L) | arXiv 2025 | **Toàn (`P`)** | `AdamW lr=2e-4`, `batch 2×4`, FP16 |
+| `F03_FocalTransNet` | FocalTransNet | 2025 | **Toàn (`P`)** | `AdamW lr=3e-4`, `batch 2×4`, FP16, `min_epochs=25` |
+| `F04_MK_UNet` | MK-UNet (`315K` params) | ICCVW 2025 | **Thịnh (`F`)** | `AdamW lr=5e-4`, `batch 8×1`, FP16 |
+| `F05_UGA_UNet` | UGA-UNet (+ MedSAM anchor) | BIBM 2026 | **Thịnh (`F`)** | `AdamW lr=3e-4`, `batch 4×2`, FP16 (anchor FP32) |
+| `F06_Hyperbolic_UNet` | Hyperbolic U-Net | PMLR 2026 | **Thịnh (`F`)** | `RiemannianAdam lr=1e-3`, `batch 2×4`, FP32 |
 
-| Phương pháp | Lệnh trên máy nhận |
-|---|---|
-| FocalTransNet | `RUN_TEAM.cmd -Action Published -Model S06 -Role P` |
-| Hyperbolic U-Net | `RUN_TEAM.cmd -Action Published -Model S04 -Role P` |
-| Uncertainty-Guided Anchor U-Net | `RUN_TEAM.cmd -Action Published -Model S03 -Role P` |
+## Lệnh chạy nhanh
 
-Ví dụ dùng vai trò P của Toàn. Thịnh dùng vai trò F. Chỉ chạy phương pháp Duy đã giao trên máy mình.
-
-FocalTransNet có thể đặt trực tiếp `FocalTransNet_RESUME.zip` (kèm `.zip.sha256` nếu có) trong `incoming/` để chương trình tự xác minh SHA-256 và giải nén, hoặc giải nén sẵn vào `incoming/FocalTransNet_RESUME/`. Bản checkpoint chuyển máy giữ identity cũ. Thông tin máy hiện tại được lưu riêng. Tác vụ tự kiểm tra commit và LICENSE của repository tác giả. Chỉ chuẩn bị uncertainty trên Train. Xem `runs/team_platform/comparators/` và `reports/team_published/` để bàn giao đối chứng.
+- **Toàn (`P`):** `git pull` → mở `RUN_TEAM.cmd` chọn **`1`** (hoặc chạy lẻ: `RUN_TEAM.cmd -Action FairSOTA -Model <MÃ> -Role P`).
+- **Thịnh (`F`):** `git pull` → mở `RUN_TEAM.cmd` chọn **`2`** (hoặc chạy lẻ: `RUN_TEAM.cmd -Action FairSOTA -Model <MÃ> -Role F`).
+- **Lưu ý:** Toàn **dừng `S04` cũ** (`lr=6e-5`) và **không cần** `FocalTransNet_RESUME.zip` nữa. Mọi lượt đều tự resume qua `last.pt` và tự đóng gói `F0*_*_RESULT.zip` + `.zip.sha256` vào `runs/team_platform/upload/<P|F>/`.

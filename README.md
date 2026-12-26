@@ -34,9 +34,9 @@ Repo chứa mã, cấu hình, split phát triển và kiểm chứng hash. Bench
 
 | Thành viên | Nhóm chạy | Dữ liệu tối ưu và chọn checkpoint |
 |---|---|---|
-| Nguyễn Viết Trường Toàn | Đã xong `P-L0, P-L1, P-L2`; hiện chạy 3 đối chứng quốc tế `S06, S04, S03` (mục **1** trong `RUN_TEAM.cmd`) | `S06` resume từ epoch 14; `S04` Hyperbolic U-Net; `S03` UGA-UNet (chỉ Train/Validation, Test khóa). |
-| Võ Bạch Kim Thịnh | F-L0, F-L1, F-L2 | 4.442 Train. Chọn trên 749 Original Validation và tính gap với cùng 512 Monitor. |
-| Nguyễn Phạm Duy | Lịch sử nghiên cứu, bàn giao checkpoint và cache, điều phối | Các đối chứng dang dở được chuyển cho hai thành viên sau khi đối chiếu VRAM, đĩa và CUDA. |
+| Nguyễn Viết Trường Toàn (`P`) | **Hiện tại: 3 Fair-SOTA 2025 nặng** (`F01_EoMT`, `F02_SAM2_UNeXT`, `F03_FocalTransNet` — mục **1** trong `RUN_TEAM.cmd`). *(Đã xong `P-L0..P-L2`; dừng `S04` cũ.)* | 4.442 Train / 512 Monitor / 749 Val, Test 1.533 khóa. Luật chọn `Loss Gap < 0.10 & Dice Gap < 0.10`. |
+| Võ Bạch Kim Thịnh (`F`) | **Hiện tại: 3 Fair-SOTA 2025–2026 nhẹ hơn** (`F04_MK_UNet`, `F05_UGA_UNet`, `F06_Hyperbolic_UNet` — mục **2** trong `RUN_TEAM.cmd`). *(Đã xong `F-L0..F-L2`.)* | 4.442 Train / 512 Monitor / 749 Val, Test 1.533 khóa. Luật chọn `Loss Gap < 0.10 & Dice Gap < 0.10`. |
+| Nguyễn Phạm Duy | Phương pháp đề xuất `G20 MorphoSphere-v2`, tổng hợp bảng chính & điều phối | Dữ liệu và khóa đánh giá giữ nguyên tuyệt đối. |
 
 Thành viên 1 hoặc 2 nhận lại sáu checkpoint đã kiểm chứng để chạy tám Error Estimator, hiệu chỉnh và đánh giá tập trung. Chỉ bộ P held-out cấp prediction cho việc học estimator. Bộ F dùng để kiểm tra chuyển giao.
 
